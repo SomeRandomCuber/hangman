@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>hangman page yay</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
+        <style>
+            /* style of the div with the game */
+            #game {
+                /* display: none; */
+                background-color: gray;
+                text-align: center;
+                padding: 50px;
+            }
+        </style>
+    </head>
+    <body id="body">
+        <div class="container">
+            <div class="row"><div class="col">
+                <!--just the welcome-->
+                <h1 id="welcome">Welcome to Hangman!</h1>
+            </div></div>
+            <div class="row"><div class="col">
+        <!--button that shows the game-->
+        <button onclick="onClickStart()" id="button">press to play!</button>
+    </div></div>
+    </div>
+        <!--div of game-->
+        <div id="game" class='container' style="display: none;">
+            <div class="card bg-info">
+                <div class="card-header">
+                    Letters
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item bg-info">
+                <!-- <div class="row"><div class="col"> -->
+                    <!-- shows big letter pressed-->
+                    <h1 id="keydemo"></h1>
+                <!-- </div></div> -->
+                </li>
+                <li class="list-group-item bg-info">
+                <!-- <div class="row"><div class="col"> -->
+                    <!-- says yes/no/already guessed-->
+                    <h3 id="islettercorrect"></h3>
+                <!-- </div></div> -->
+            </li>
+                <li class="list-group-item bg-info">
+                <!-- <div class="row"><div class="col"> -->
+                    <!-- how many letters were pressed-->
+                    <p id="count" >0</p>
+                <!-- </div></div> -->
+                </li>
+                <li class="list-group-item bg-info">
+                <!-- <div class="row"><div class="col"> -->
+                    <!-- shows letters that were guessed-->
+                    <p id="lettersguessed"></p>
+                <!-- </div></div> -->
+                </li>
+                </ul>
+            </div>
+            <br>
+            <div class="card text-white bg-primary">
+                <div class="card-header">The word</div>
+            <div class="row"><div class="col">
+            <!-- the game with the _s and letters-->
+            <p id="blanksandletters"></p>
+        </div></div>
+            </div>
+            <br>
+            <div class="card bg-warning">
+                <div class="card-header">Status</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item bg-warning">
+            <div class="row"><div class="col">
+            <!-- did you finish the game-->
+            <p id="gamestatus"></p>
+        </div></div>
+            </li>
+            <li class="list-group-item bg-warning">
+            <div class="row"><div class="col">
+            <!-- counts centiseconds-->
+            <p id="time"></p>
+        </div></div>
+        </li>
+        <li class="list-group-item bg-warning">
+            <div class="row"><div class="col">
+            <!-- image of hangedman-->
+            <img src="./hang_0.png" alt="just da stand" class="img-fluid" id="img1">
+        </div></div>
+        </li>   
+                </ul>
+            </div>
+            <div class="row"><div class="col">
+                <button onclick="resetDaGame()" class="btn btn-danger">reset here no clickbait</button>
+            </div></div>
+            <div class="row"><div class="col">
+                <button onclick="resetLeaderboard()" class='btn btn-warning'>reset leaderboard</button>
+            </div></div>
+        <div class="row"><div class="column">
+            <div id="leaderboardtable"></div>
+        </div></div>
+            
+    </div>
+        <script>
+            // let of the game's div
+            let game = document.getElementById("game");
+
+            // let of the welcome
+            let welcome = document.getElementById('welcome');
+
+            // let of the button
+            let button = document.getElementById('button');
+
+            // array for letters that were guessed
+            let lettersGuessed = []
+
+            // times a letter was pressed
+            let times_pressed = 0;
+
+            // is the game over
+            let isGameDone = false
+
+            // var to change hangedman picture
+            let whichPicture = 0
+
+            // number of centiseconds
+            let centiseconds = 0;
+
+            // chooses a word to guess
+            let chosenWord = getRandomWord();
+
+            let hangmanTimer
+
+            let letterPressed
+            
+            let ummLikeWasAnyKeyPressed = false 
+
+            // function that shows the game(operates when button is pressed)
+            function onClickStart() {
+                
+                // "if" that shows the div
+                if (game.style.display === "none") {
+                    initializeLbIfDoesntExist();
+                    // makes the _s for the game
+                    showTheGame();
+                    // startTheTimer()
+                    // listens for letters people type and does the game to working
+                    setUpKeypressListener();
+                    setUpKeypressListenerThatWorksOnce();
+                    
+                }
+            }
+            function getRandomWord() {
+                let listOfWords = ["acres","adult","advice","arrangement","attempt","August","Autumn","border","breeze","brick","calm","canal","Casey","cast","chose",'claws','coach','constantly','contrast','cookies','customs','damage','Danny','deeply','depth','discussion','doll','donkey','Egypt','Ellen','essential','exchange','exist','explanation','facing','film','finest','fireplace','floating','folks','fort','garage','grabbed','grandmother','habit','happily','Harry','heading','hunter','Illinois','image','independent','instant','January','kids','label','Lee','lungs','manufacturing','Martin','mathematics','melted','memory','mill','mission','monkey','Mount','mysterious','neighborhood','Norway','nuts','occasionally','official','ourselves','palace','Pennsylvania','Philadelphia','plates','poetry','policeman','positive','possibly','practical','pride','promised','recall','relationship','remarkable','require','rhyme','rocky','rubbed','rush','sale','satellites','satisfied','scared','selection','shake','shaking','shallow','shout','silly','simplest','slight','slip','slope','soap','solar','species','spin','stiff','swung','tales','thumb','tobacco','toy','trap','treated','tune','University','vapor','vessels','wealth','wolf','zoo']
+                   
+                // array is mixed up randomly and random word is chosen
+                listOfWords.sort(function(a, b){return 0.5 - Math.random()});
+                return listOfWords[26].toLowerCase();
+            }
+
+            
+            
+            function letterRepeated(aLetterPressed) {
+                return lettersGuessed.includes(aLetterPressed)
+            }
+
+            function showFullWord() {
+                document.getElementById("blanksandletters").innerHTML = chosenWord.split("").join(' ')
+            }
+
+            function showGameStatus(text) {
+                document.getElementById('gamestatus').innerHTML = text;
+            }
+            function showSuccessKid() {
+                document.getElementById('img1').src = './ah_yes,_success.jpg'
+                document.getElementById('img1').height = 400;
+            }
+            function cIfUOne() {
+                console.log("the word is " + chosenWord)
+                console.log('what is shown in the game is ' + document.getElementById('blanksandletters').textContent)
+                console.log(document.getElementById('blanksandletters').textContent == chosenWord.split('').join(' '))
+                console.log(localStorage.leaderboard)
+                if ((document.getElementById("blanksandletters").textContent == chosenWord.split("").join(' '))) {
+                            showGameStatus("You did it!!");
+                            console.log("hangman timer is " + centiseconds)
+                            isGameDone = true;
+                            // clearInterval(hangmanTimer);
+                            stopTheTimer()
+                            showSuccessKid()
+                            insertDataToLeaderboard(chosenWord, document.getElementById('time').textContent);
+                            showLeaderboardTable()
+                            // if the word was not guessed, say not done yet
+                        } else if (whichPicture == 10) {
+                            showGameStatus("You lost big sad") 
+                            isGameDone = true
+                            showFullWord()
+                            // clearInterval(hangmanTimer);   
+                            stopTheTimer()
+                            showLeaderboardTable()
+                        } else {
+                            showGameStatus("you haven't guessed the word yet, continue");
+                        }
+            }
+            function showTheGame() {
+                game.style.display = "block";
+                welcome.style.display = 'none';
+                button.style.display = 'none';
+                showBlanks();
+                
+            }
+            function showBlanks() {
+                document.getElementById("blanksandletters").innerHTML = "_ ".repeat(chosenWord.length);
+            }
+            function addASecond() {
+                document.getElementById("time").innerHTML = centiseconds++/100
+            }
+            function isLetterCorrect() {
+                // shows yes/no if the letter is right/wrong
+                document.getElementById("islettercorrect").innerHTML = chosenWord.includes(letterPressed) ? "yes" : "no" ;
+            }
+            function isANewLetter(letterPressed) {
+                return (isLetter(letterPressed) && !letterRepeated(letterPressed))
+                
+            }
+            function isLetter(keyPressed) {
+                // letters array to make sure key pressed is a letter
+                let letters = ['a','b','c','d', 'e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z']
+                 return letters.includes(keyPressed.toLowerCase())
+            }
+            function setUpKeypressListenerThatWorksOnce() {
+                document.getElementById('body').addEventListener('keypress', (event) => {
+                    startTheTimer();
+                }, {once: true})
+            }
+            function setUpKeypressListener() {
+                // plays the game when a key is pressed
+                document.getElementById("body").addEventListener("keypress", (event) => {
+
+                // if the game is done stop the game
+                if (isGameDone) return
+                    firstKeyPress();
+
+                // let of the letter that is pressed
+                letterPressed = String.fromCharCode(event.keyCode).toLowerCase();
+
+                // if the letter pressed is a new letter try that letter on the word
+                if(isANewLetter(letterPressed)) {
+                    handleNewLetter(letterPressed);
+                        // if the letter was already guessed, say it
+                }  else if (letterRepeated(letterPressed)) document.getElementById("islettercorrect").innerHTML = "you already guessed that letter!";
+
+                showsHowManyKeysWerePressed(times_pressed);
+
+                // shows the letters guessed
+                // document.getElementById("lettersguessed").innerHTML = "the letters you guessed so far are:" + lettersGuessed.sort();
+                sayLettersGuessed("the letters you guessed so far are: " + lettersGuessed.sort());
+
+                // if the word was guessed, end the game and say it
+                    cIfUOne();
+                })
+            }
+            function showsHowManyKeysWerePressed(times_pressed) {
+                document.getElementById("count").innerHTML = times_pressed;
+            }
+            function startTheTimer() {
+                clearInterval(hangmanTimer);
+                hangmanTimer = setInterval(addASecond, 10);
+            }
+            function sayLettersGuessed(context){
+                document.getElementById("lettersguessed").innerHTML = context
+            }
+            function initializeLbIfDoesntExist() {
+                console.log("checking if leaderboard exists");
+                if (!localStorage.leaderboard || !JSON.parse(localStorage.leaderboard) || !JSON.parse(localStorage.leaderboard).highScores) {
+                    console.log("setting leaderboard value");
+                    localStorage.setItem('leaderboard', JSON.stringify({
+                        highScores: []
+                    }))
+                }
+            }
+            function showLeaderboardTable() {
+                let html = "<table class='table table-bordered'>";
+                let leaderboard = JSON.parse(localStorage.getItem('leaderboard'));
+                if(!leaderboard) return document.getElementById('leaderboardtable').innerHTML = "";
+                console.log("making table for leaderboard" + JSON.stringify(leaderboard))
+
+                for (let i = 0; i < leaderboard.highScores.length; i++) {
+                    html += "<tr>";
+                    html += "<td>" + (i + 1) + ".</td>"
+                    html += "<td>" + leaderboard.highScores[i].chosenWord + "</td>";
+                    html += "<td>" + leaderboard.highScores[i].time + "</td>";
+                    html += "<td style='font-family: 'Exo'' class='btn btn-outline-danger' onclick='removeLeaderboardRow(" + i + ")'>[X]</td>"
+                    html += "</tr>";
+                }
+                html += "</table>";
+                document.getElementById('leaderboardtable').innerHTML = html;
+            }
+            function insertDataToLeaderboard(theWord, theTime) {
+                let leaderboard = JSON.parse(localStorage.getItem('leaderboard'))
+                console.log("leaderboard = " + JSON.stringify(leaderboard))
+                leaderboard.highScores.push({chosenWord: theWord, time: theTime})
+                leaderboard.highScores.sort(function(a,b){return a.time - b.time})
+                localStorage.leaderboard = JSON.stringify(leaderboard);
+
+            }
+            function removeLeaderboardRow(rowIndex) {
+                let leaderboard = JSON.parse(localStorage.getItem('leaderboard'));
+                let confirmation = confirm("are you sure you want to delete this result? this process cannot be undone");
+                if (confirmation) leaderboard.highScores.splice(rowIndex, 1)
+                localStorage.leaderboard = JSON.stringify(leaderboard);
+                showLeaderboardTable();
+            }
+            function resetLeaderboard() {
+                let secretCode = prompt("please enter the secret code to reset the leaderboard")
+                if (secretCode == "the secret code to reset the leaderboard") {
+                    let confirmation = confirm("you got the secret code to reset the leaderboard correct, but are you sure you want to reset the whole leaderboard? this action is irreversable.")
+                    if (confirmation) localStorage.leaderboard = null;
+                } else {
+                    alert("that's not the secret code to reset the leaderboard, try again or don't");
+                }
+                showLeaderboardTable();
+            }
+            function handleNewLetter(letterPressed) {
+                // shows the letter that was pressed big
+                showLetterPressed(letterPressed)
+
+                // adds 1 to the letter count
+                times_pressed++;
+
+                // shows the letter as one of the guessed letters
+                lettersGuessed.push(letterPressed);
+
+                // if the letter is wrong, advance to the next hangedman png
+                if (!chosenWord.includes(letterPressed)) {
+                    document.getElementById('img1').src = "./hang_" + ++whichPicture + ".png"
+                }
+
+                isLetterCorrect();
+
+                // goes through each letter and changes it if the letter pressed is correct
+                document.getElementById('blanksandletters').innerHTML = chosenWord.split("")
+                    .map(letter => lettersGuessed.includes(letter) ? letter: '_')
+                    .join(' ');
+
+            }
+            function stopTheTimer() {
+                clearInterval(hangmanTimer);
+            }
+            function firstKeyPress() {
+                if(!ummLikeWasAnyKeyPressed) {
+                    ummLikeWasAnyKeyPressed = true 
+                    startTheTimer()
+                }
+            }
+            function resetDaGame() {
+                chosenWord = getRandomWord();
+                isGameDone = false;
+                lettersGuessed = [];
+                sayLettersGuessed("");
+                whichPicture = 0;
+                document.getElementById("img1").src = "./hang_" + "0" + ".png";
+                showLetterPressed("");
+                showGameStatus("");
+                document.getElementById("islettercorrect").innerHTML = ""
+                showBlanks();
+                centiseconds = 0
+                times_pressed = 0
+                showsHowManyKeysWerePressed("");
+                stopTheTimer();
+                
+                document.getElementById('time').innerHTML = '';
+                setUpKeypressListenerThatWorksOnce();
+                initializeLbIfDoesntExist();
+            }
+            function showLetterPressed(letterPressed) {
+                document.getElementById("keydemo").innerHTML = letterPressed
+            }
+        </script>
+    </body>
+</html>
